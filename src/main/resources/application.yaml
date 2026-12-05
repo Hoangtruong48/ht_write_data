@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: write_data
+  # --- CẤU HÌNH POSTGRESQL (RELATIONAL DB) ---
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres?currentSchema=hight_throught_put&reWriteBatchedInserts=true
+    username: postgres
+    password: your_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15       # Đủ cho 10 luồng batch + 5 luồng API
+      minimum-idle: 3             # Luôn giữ connection sẵn sàng
+      connection-timeout: 30000   # Chờ connection tối đa 30s
+      max-lifetime: 1800000       # 30 phút
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  Kafka:
+    producer:
+      retries: 3
+      bootstrap-servers: localhost:9092
+      properties:
+        linger.ms: 10
+        batch.size: 65536
+        compression.type: lz4
+      key-serializer:
+      value-serializer:
+
+
+
+server:
+  port: 8881
